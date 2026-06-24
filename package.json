@@ -1,0 +1,22 @@
+{
+  "name": "chat-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "chat-server",
+    "chat-client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=chat-server",
+    "dev:client": "npm run dev --workspace=chat-client",
+    "install:all": "npm install --workspaces"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "overrides": {
+    "@nestjs/mongoose": "9.2.2",
+    "mongoose": "7.x",
+    "bson": "5.x"
+  }
+}

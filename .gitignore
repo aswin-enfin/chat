@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.production
+uploads/
+*.vsix
+
+chat-client/.env
+chat-client/.env.local
+chat-client/.env.production
+
+chat-server/.env
+chat-server/.env.local
+chat-server/.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+.mrcoder
