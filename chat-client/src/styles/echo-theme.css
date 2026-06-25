@@ -1,0 +1,513 @@
+/* ============================================
+   ECHO theme — WhatsApp-inspired, violet palette
+   Overrides @enfin/chat styles. Loaded AFTER the
+   SDK stylesheet in App.tsx.
+   ============================================ */
+
+/* Theme tokens — match RegisterModal gradient */
+.theme-light {
+  --echo-bg-container: #ffffff;
+  --echo-bg-sidebar: #ffffff;
+  --echo-bg-header: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #4c1d95 100%);
+  --echo-bg-room-header: #ffffff;
+  --echo-bg-message-area: #efeae2;          /* WhatsApp beige chat wallpaper */
+  --echo-bg-input: #f0f2f5;
+  --echo-bg-message-sent: linear-gradient(135deg, #d9b8ff 0%, #c8a2ff 100%); /* light violet */
+  --echo-bg-message-received: #ffffff;
+  --echo-bg-hover: #f5f3ff;
+  --echo-bg-active: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  --echo-border: #e9edef;
+  --echo-text: #111b21;
+  --echo-text-secondary: #667781;
+  --echo-text-on-header: #ffffff;
+  --echo-accent: #764ba2;
+  --echo-accent-hover: #5b3a85;
+  --echo-online: #25d366;
+  --echo-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --echo-sent-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+/* ============================================
+   Container & background
+   ============================================ */
+
+.chat-container {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  background: var(--echo-bg-container);
+}
+
+/* Subtle WhatsApp-style pattern on the message area */
+.message-area {
+  background-color: var(--echo-bg-message-area);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(118, 75, 162, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(102, 126, 234, 0.04) 0%, transparent 50%);
+}
+
+/* ============================================
+   Top bar — gradient header with ECHO brand
+   ============================================ */
+
+.app-topbar {
+  background: var(--echo-bg-header) !important;
+  border-bottom: none !important;
+  padding: 14px 22px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.app-brand {
+  color: #ffffff !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.app-user-name {
+  color: #ffffff !important;
+  font-weight: 500 !important;
+}
+
+.app-user-avatar {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.app-switch-btn {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.app-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* ============================================
+   Sidebar — Users list
+   ============================================ */
+
+.chat-sidebar {
+  width: 320px !important;
+  background: var(--echo-bg-sidebar) !important;
+  border-right: 1px solid var(--echo-border) !important;
+}
+
+.chat-sidebar-header {
+  background: var(--echo-bg-sidebar) !important;
+  border-bottom: 1px solid var(--echo-border) !important;
+  color: var(--echo-accent) !important;
+  padding: 18px 20px !important;
+  font-size: 12px !important;
+}
+
+.refresh-users-btn {
+  color: var(--echo-accent) !important;
+}
+
+.user-item {
+  padding: 14px 18px !important;
+  border-bottom: 1px solid #f0f2f5 !important;
+  gap: 14px !important;
+  transition: background 0.2s;
+}
+
+.user-item:hover {
+  background: var(--echo-bg-hover) !important;
+}
+
+.user-item.active {
+  background: var(--echo-bg-active) !important;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 16px !important;
+}
+
+.online-indicator {
+  background: var(--echo-online) !important;
+  border-color: #ffffff !important;
+  width: 12px !important;
+  height: 12px !important;
+  bottom: 0 !important;
+  right: 0 !important;
+}
+
+.online-indicator-sm {
+  width: 10px !important;
+  height: 10px !important;
+}
+
+.user-name {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: var(--echo-text) !important;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.user-status {
+  font-size: 12px !important;
+  margin-top: 0 !important;
+}
+
+.status-online {
+  color: var(--echo-online) !important;
+}
+
+.status-offline {
+  color: var(--echo-text-secondary) !important;
+}
+
+/* Unread badge on user list — WhatsApp-style green pill */
+.user-item .unread-badge {
+  margin-left: auto;
+  background: var(--echo-online);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================
+   Chat room header (peer info)
+   ============================================ */
+
+.chat-room-header {
+  background: var(--echo-bg-room-header) !important;
+  padding: 12px 20px !important;
+  border-bottom: 1px solid var(--echo-border) !important;
+  min-height: 64px !important;
+}
+
+.chat-room-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  width: 42px !important;
+  height: 42px !important;
+  font-size: 16px !important;
+}
+
+.chat-room-name {
+  color: var(--echo-text) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+.chat-room-status {
+  color: var(--echo-text-secondary) !important;
+  font-size: 12px !important;
+}
+
+.chat-room-info {
+  border-left: 1px solid transparent;
+}
+
+/* ============================================
+   Message bubbles
+   ============================================ */
+
+.message {
+  max-width: 65% !important;
+  margin: 2px 0;
+}
+
+.message-content {
+  padding: 7px 10px 6px 10px !important;
+  border-radius: 8px !important;
+  position: relative;
+  box-shadow: var(--echo-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+  min-width: 60px;
+}
+
+.message.sent {
+  align-self: flex-end;
+}
+
+.message.sent .message-content {
+  background: var(--echo-bg-message-sent) !important;
+  border-top-right-radius: 0 !important;
+  border: 1px solid rgba(118, 75, 162, 0.18);
+}
+
+/* Tail for sent message — points to the right edge */
+.message.sent .message-content::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border-top: 0 solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 8px solid #c8a2ff;
+}
+
+.message.received {
+  align-self: flex-start;
+}
+
+.message.received .message-content {
+  background: var(--echo-bg-message-received) !important;
+  border-top-left-radius: 0 !important;
+  border: 1px solid var(--echo-border);
+}
+
+/* Tail for received message — points to the left edge */
+.message.received .message-content::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-top: 0 solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid #ffffff;
+}
+
+.message-sender {
+  color: var(--echo-accent) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px;
+}
+
+.message-body {
+  color: var(--echo-text) !important;
+  font-size: 14px !important;
+  line-height: 1.4;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.message-body a {
+  color: var(--echo-accent) !important;
+}
+
+.message-time {
+  color: var(--echo-text-secondary) !important;
+  font-size: 10px !important;
+  margin-top: 3px !important;
+  text-align: right !important;
+  opacity: 0.85;
+}
+
+/* Image / file previews inside bubbles */
+.message-image {
+  border-radius: 6px !important;
+  max-width: 260px !important;
+  max-height: 280px !important;
+}
+
+.file-link {
+  color: var(--echo-accent) !important;
+}
+
+/* ============================================
+   Input area
+   ============================================ */
+
+.message-input-container {
+  background: var(--echo-bg-sidebar) !important;
+  border-top: 1px solid var(--echo-border) !important;
+  padding: 12px 16px !important;
+}
+
+.message-input-form {
+  background: var(--echo-bg-input) !important;
+  border-radius: 24px !important;
+  padding: 6px 8px !important;
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.message-input-form:focus-within {
+  border-color: var(--echo-accent);
+}
+
+.message-input-field {
+  background: transparent !important;
+  border: none !important;
+  font-size: 15px !important;
+  font-family: 'Outfit', sans-serif !important;
+  color: var(--echo-text);
+}
+
+.message-input-field:focus {
+  outline: none !important;
+}
+
+.message-input-form button[type="submit"] {
+  background: var(--echo-accent) !important;
+  color: #ffffff !important;
+  border-radius: 50% !important;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.message-input-form button[type="submit"]:hover:not(:disabled) {
+  background: var(--echo-accent-hover) !important;
+}
+
+.input-button {
+  color: var(--echo-text-secondary) !important;
+}
+
+.input-button:hover {
+  color: var(--echo-accent) !important;
+}
+
+.emoji-picker {
+  background: #ffffff !important;
+  border: 1px solid var(--echo-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+.emoji-option:hover {
+  background: var(--echo-bg-hover) !important;
+}
+
+.file-preview {
+  background: #ffffff !important;
+  border: 1px solid var(--echo-border) !important;
+  border-radius: 12px !important;
+}
+
+/* ============================================
+   Typing indicator & states
+   ============================================ */
+
+.typing-indicator {
+  color: var(--echo-text-secondary) !important;
+}
+
+.typing-dot {
+  background: var(--echo-accent) !important;
+}
+
+.no-room-selected {
+  background: var(--echo-bg-message-area);
+  color: var(--echo-text-secondary);
+  font-family: 'Outfit', sans-serif;
+}
+
+.no-users {
+  color: var(--echo-text-secondary);
+  font-family: 'Outfit', sans-serif;
+}
+
+/* ============================================
+   Scrollbars — subtle, on-brand
+   ============================================ */
+
+.message-area::-webkit-scrollbar,
+.user-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.message-area::-webkit-scrollbar-thumb,
+.user-list::-webkit-scrollbar-thumb {
+  background: rgba(118, 75, 162, 0.25);
+  border-radius: 3px;
+}
+
+.message-area::-webkit-scrollbar-thumb:hover,
+.user-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 75, 162, 0.45);
+}
+
+/* ============================================
+   Toast-in animation for ChatShell notifications
+   ============================================ */
+
+@keyframes echo-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   Hide the SDK's user list — replaced by
+   <ConversationsSidebar />.
+   ============================================ */
+
+.chat-sidebar {
+  display: none !important;
+}
+
+/* ============================================
+   Custom ConversationsSidebar styles
+   ============================================ */
+
+.echo-conversation {
+  transition: background 0.15s;
+}
+
+.echo-conversation:hover {
+  background: #f5f3ff !important;
+}
+
+.echo-conversation:focus-visible {
+  background: #ede9fe;
+  box-shadow: inset 3px 0 0 0 #764ba2;
+}
+
+.echo-conversation.active:hover {
+  background: linear-gradient(135deg, #e9e4fd 0%, #d8ccfb 100%) !important;
+}
+
+.echo-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(118, 75, 162, 0.25) transparent;
+}
+
+.echo-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.echo-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(118, 75, 162, 0.25);
+  border-radius: 3px;
+}
+
+.echo-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 75, 162, 0.45);
+}
+
+.echo-badge {
+  transition: transform 0.2s ease;
+}
+
+.echo-conversation.active .echo-badge {
+  display: none;
+}

@@ -1,6 +1,8 @@
-import { ChatProvider, Chat } from '@enfin/chat';
+import { ChatProvider } from '@enfin/chat';
 import '@enfin/chat/styles.css';
+import './styles/echo-theme.css';
 import RegisterModal from './components/RegisterModal';
+import ChatShell from './components/ChatShell';
 
 export default function App() {
   const userId = localStorage.getItem('userId');
@@ -29,7 +31,7 @@ export default function App() {
       userName={userName}
       serverUrl={serverUrl}
     >
-      <Chat />
+      <ChatShell />
     </ChatProvider>
   );
 }
