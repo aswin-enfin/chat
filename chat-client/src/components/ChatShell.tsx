@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chat, useChatContext } from '@enfin/chat';
 import AppHeader from './AppHeader';
+import CallOverlay from './CallOverlay';
 import ConversationsSidebar from './ConversationsSidebar';
 import {
   isRoomCleared,
@@ -206,6 +207,7 @@ export default function ChatShell() {
           <ChatAreaGate />
         </div>
       </div>
+      <CallOverlay />
       {toast && (
         <div style={styles.toast} role="status" aria-live="polite">
           <div style={styles.toastIcon}>💬</div>
