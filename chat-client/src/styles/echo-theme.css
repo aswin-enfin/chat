@@ -17,6 +17,7 @@
   --echo-bg-hover: #f5f3ff;
   --echo-bg-active: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
   --echo-border: #e9edef;
+  --echo-row-divider: #f0f2f5;
   --echo-text: #111b21;
   --echo-text-secondary: #667781;
   --echo-text-on-header: #ffffff;
@@ -25,6 +26,63 @@
   --echo-online: #25d366;
   --echo-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
   --echo-sent-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --echo-surface: #ffffff;             /* popup/menu background (light) */
+  --echo-overlay-bg: rgba(255, 255, 255, 0.98);
+  --echo-input-bg: #f0f2f5;
+  --echo-checkbox-border: #c9ccd1;
+  --echo-checkbox-bg: #ffffff;
+  --echo-row-hover: #f5f3ff;
+  --echo-row-focus: #ede9fe;
+  --echo-row-active-from: #ede9fe;
+  --echo-row-active-to: #ddd6fe;
+  --echo-row-active-hover-from: #e9e4fd;
+  --echo-row-active-hover-to: #d8ccfb;
+  --echo-header-title-color: #764ba2;
+  --echo-scrollbar-thumb: rgba(118, 75, 162, 0.25);
+  --echo-scrollbar-thumb-hover: rgba(118, 75, 162, 0.45);
+  --echo-empty-text: #667781;
+  color-scheme: light;
+}
+
+/* Dark theme — applied by adding `theme-dark` to <html>. The class is
+   added by AppHeader's effect so it follows the themeStore value. */
+.theme-dark {
+  --echo-bg-container: #0f172a;        /* slate-900 */
+  --echo-bg-sidebar: #111827;          /* slate-900 darker for sidebar */
+  --echo-bg-header: linear-gradient(135deg, #4f46e5 0%, #6d28d9 50%, #312e81 100%);
+  --echo-bg-room-header: #111827;
+  --echo-bg-message-area: #1f2937;     /* slate-800 */
+  --echo-bg-input: #1f2937;
+  --echo-bg-message-sent: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+  --echo-bg-message-received: #1f2937;
+  --echo-bg-hover: #1f2937;
+  --echo-bg-active: linear-gradient(135deg, rgba(109, 40, 217, 0.25) 0%, rgba(91, 33, 182, 0.25) 100%);
+  --echo-border: #1f2937;
+  --echo-row-divider: #1f2937;
+  --echo-text: #f3f4f6;                /* near-white */
+  --echo-text-secondary: #9ca3af;      /* slate-400 */
+  --echo-text-on-header: #ffffff;
+  --echo-accent: #a78bfa;              /* violet-400 — more legible on dark */
+  --echo-accent-hover: #c4b5fd;
+  --echo-online: #4ade80;              /* green-400 */
+  --echo-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --echo-sent-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --echo-surface: #1f2937;
+  --echo-overlay-bg: rgba(17, 24, 39, 0.96);
+  --echo-input-bg: #1f2937;
+  --echo-checkbox-border: #4b5563;
+  --echo-checkbox-bg: #111827;
+  --echo-row-hover: #1f2937;
+  --echo-row-focus: rgba(109, 40, 217, 0.2);
+  --echo-row-active-from: rgba(109, 40, 217, 0.22);
+  --echo-row-active-to: rgba(91, 33, 182, 0.22);
+  --echo-row-active-hover-from: rgba(109, 40, 217, 0.3);
+  --echo-row-active-hover-to: rgba(91, 33, 182, 0.3);
+  --echo-header-title-color: #c4b5fd;
+  --echo-scrollbar-thumb: rgba(167, 139, 250, 0.3);
+  --echo-scrollbar-thumb-hover: rgba(167, 139, 250, 0.5);
+  --echo-empty-text: #9ca3af;
+  color-scheme: dark;                  /* tell the UA to use dark UA widgets */
 }
 
 /* ============================================
@@ -101,7 +159,7 @@
 
 .user-item {
   padding: 14px 18px !important;
-  border-bottom: 1px solid #f0f2f5 !important;
+  border-bottom: 1px solid var(--echo-row-divider) !important;
   gap: 14px !important;
   transition: background 0.2s;
 }
@@ -373,7 +431,7 @@
 }
 
 .emoji-picker {
-  background: #ffffff !important;
+  background: var(--echo-surface) !important;
   border: 1px solid var(--echo-border) !important;
   border-radius: 12px !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
@@ -384,7 +442,7 @@
 }
 
 .file-preview {
-  background: #ffffff !important;
+  background: var(--echo-surface) !important;
   border: 1px solid var(--echo-border) !important;
   border-radius: 12px !important;
 }
@@ -460,26 +518,36 @@
    Custom ConversationsSidebar styles
    ============================================ */
 
+.echo-sidebar {
+  background: var(--echo-bg-sidebar) !important;
+  border-right: 1px solid var(--echo-border) !important;
+}
+
 .echo-conversation {
   transition: background 0.15s;
+  border-bottom: 1px solid var(--echo-row-divider) !important;
 }
 
 .echo-conversation:hover {
-  background: #f5f3ff !important;
+  background: var(--echo-row-hover) !important;
 }
 
 .echo-conversation:focus-visible {
-  background: #ede9fe;
-  box-shadow: inset 3px 0 0 0 #764ba2;
+  background: var(--echo-row-focus);
+  box-shadow: inset 3px 0 0 0 var(--echo-accent);
+}
+
+.echo-conversation.active {
+  background: linear-gradient(135deg, var(--echo-row-active-from) 0%, var(--echo-row-active-to) 100%) !important;
 }
 
 .echo-conversation.active:hover {
-  background: linear-gradient(135deg, #e9e4fd 0%, #d8ccfb 100%) !important;
+  background: linear-gradient(135deg, var(--echo-row-active-hover-from) 0%, var(--echo-row-active-hover-to) 100%) !important;
 }
 
 .echo-sidebar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(118, 75, 162, 0.25) transparent;
+  scrollbar-color: var(--echo-scrollbar-thumb) transparent;
 }
 
 .echo-sidebar::-webkit-scrollbar {
@@ -487,12 +555,12 @@
 }
 
 .echo-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(118, 75, 162, 0.25);
+  background: var(--echo-scrollbar-thumb);
   border-radius: 3px;
 }
 
 .echo-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(118, 75, 162, 0.45);
+  background: var(--echo-scrollbar-thumb-hover);
 }
 
 .echo-badge {
@@ -512,15 +580,15 @@
 }
 
 .echo-conversation.selected {
-  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  background: linear-gradient(135deg, var(--echo-row-active-from) 0%, var(--echo-row-active-to) 100%);
 }
 
 .echo-conversation.selected:hover {
-  background: linear-gradient(135deg, #e9e4fd 0%, #d8ccfb 100%);
+  background: linear-gradient(135deg, var(--echo-row-active-hover-from) 0%, var(--echo-row-active-hover-to) 100%);
 }
 
 .echo-select-btn:hover:not(:disabled) {
-  background: #764ba2 !important;
+  background: var(--echo-accent) !important;
   color: #ffffff !important;
 }
 
@@ -529,8 +597,12 @@
   cursor: not-allowed;
 }
 
+.echo-cancel-btn {
+  color: var(--echo-text-secondary) !important;
+}
+
 .echo-cancel-btn:hover {
-  color: #111b21 !important;
+  color: var(--echo-text) !important;
 }
 
 .echo-delete-btn:hover {
@@ -540,4 +612,14 @@
 .echo-delete-btn:focus-visible {
   outline: 2px solid #d93025;
   outline-offset: 1px;
+}
+
+/* ============================================
+   AppHeader (echo-app-header) — gradient already
+   always violet, but in dark mode we want a
+   stronger contrast pop.
+   ============================================ */
+
+.theme-dark .echo-app-header {
+  background: var(--echo-bg-header) !important;
 }

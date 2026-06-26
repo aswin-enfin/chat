@@ -18,6 +18,7 @@ import {
   useIsRoomCleared,
   useIsRoomHidden,
 } from './conversationStore';
+import { useTheme } from './themeStore';
 
 const NOTIFICATION_SOUND_URL =
   'https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3';
@@ -44,12 +45,18 @@ function ChatAreaGate() {
   useIsRoomHidden(currentRoomId ?? '');
   useIsRoomCleared(currentRoomId ?? '');
 
+  // Forward our theme choice to the SDK so it switches .theme-light /
+  // .theme-dark on the chat-container. The custom UI outside <Chat />
+  // reads theme via the class on document.documentElement (set by
+  // themeStore + index.html's pre-paint script).
+  const theme = useTheme();
+
   const overlayHidden = currentRoomId ? isRoomHidden(currentRoomId) : false;
   const overlayCleared = currentRoomId ? isRoomCleared(currentRoomId) : false;
 
   return (
     <>
-      <Chat />
+      <Chat theme={theme} />
       {overlayHidden && (
         <div style={gateStyles.overlay} role="status">
           <div style={gateStyles.icon}>🗑️</div>

@@ -4,6 +4,8 @@
 // Hides the SDK's own topbar via CSS (.app-topbar { display: none }) so
 // we don't end up with two stacked headers.
 import { useChatContext } from '@enfin/chat';
+import { useEffect } from 'react';
+import { toggleTheme, useTheme } from './themeStore';
 
 interface Props {
   // Pulled from localStorage on mount so the header can render even
@@ -24,6 +26,17 @@ export default function AppHeader({ initialUserName }: Props) {
   const { userName: ctxUserName } = useChatContext();
   const userName = ctxUserName || initialUserName || '';
   const initial = (userName[0] || 'U').toUpperCase();
+  const theme = useTheme();
+
+  // Mirror the active theme onto <html> so our custom UI (sidebar,
+  // overlays, header gradient adjustments) reacts via CSS overrides.
+  // <Chat /> already gets theme via the prop; this keeps the rest in
+  // sync without forcing a re-mount.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('theme-light', 'theme-dark');
+    root.classList.add(`theme-${theme}`);
+  }, [theme]);
 
   return (
     <header style={styles.header} className="echo-app-header">
@@ -45,6 +58,35 @@ export default function AppHeader({ initialUserName }: Props) {
       <div style={styles.user}>
         <span style={styles.userName}>{userName}</span>
         <div style={styles.avatar} aria-hidden="true">{initial}</div>
+        <button
+          type="button"
+          style={styles.iconBtn}
+          onClick={toggleTheme}
+          title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          className="echo-theme-btn"
+        >
+          {theme === 'light' ? (
+            // Moon icon — clicking switches TO dark.
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"
+                fill="currentColor"
+              />
+            </svg>
+          ) : (
+            // Sun icon — clicking switches TO light.
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+        </button>
         <button
           type="button"
           style={styles.logoutBtn}
@@ -76,7 +118,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #4c1d95 100%)',
+    background: 'var(--echo-bg-header)',
     color: '#ffffff',
     fontFamily: 'Outfit, sans-serif',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
@@ -118,6 +160,19 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 600,
     fontSize: 14,
     border: '2px solid rgba(255, 255, 255, 0.4)',
+  },
+  iconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: '50%',
+    border: '1px solid rgba(255, 255, 255, 0.3)',
+    background: 'rgba(255, 255, 255, 0.12)',
+    color: '#ffffff',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'background 0.15s, border-color 0.15s',
   },
   logoutBtn: {
     width: 34,
