@@ -34,6 +34,10 @@
 .chat-container {
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   background: var(--echo-bg-container);
+  /* Fill the parent column (below the AppHeader), not the viewport —
+     height: 100vh would push the chat past the bottom of the screen. */
+  height: 100% !important;
+  min-height: 0;
 }
 
 /* Subtle WhatsApp-style pattern on the message area */
@@ -45,45 +49,32 @@
 }
 
 /* ============================================
-   Top bar — gradient header with ECHO brand
+   Top bar — the SDK's own topbar is hidden because ECHO owns the
+   app-level header via <AppHeader /> (always visible, never affected
+   by chat-area overlays or the no-conversations state). Hiding the
+   SDK's topbar prevents a double header.
    ============================================ */
 
 .app-topbar {
-  background: var(--echo-bg-header) !important;
-  border-bottom: none !important;
-  padding: 14px 22px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: none !important;
 }
 
-.app-brand {
-  color: #ffffff !important;
-  font-size: 22px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.2em !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+/* ============================================
+   ECHO persistent app header (AppHeader.tsx)
+   ============================================ */
+
+.echo-app-header {
+  position: relative;
 }
 
-.app-user-name {
-  color: #ffffff !important;
-  font-weight: 500 !important;
-}
-
-.app-user-avatar {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-}
-
-.app-switch-btn {
-  background: rgba(255, 255, 255, 0.15) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-}
-
-.app-switch-btn:hover {
-  background: rgba(255, 255, 255, 0.25) !important;
+.echo-logout-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.echo-logout-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 1px;
 }
 
 /* ============================================
@@ -510,4 +501,43 @@
 
 .echo-conversation.active .echo-badge {
   display: none;
+}
+
+/* ============================================
+   Multi-select delete (selection mode)
+   ============================================ */
+
+.echo-conversation.selecting {
+  padding-left: 14px;
+}
+
+.echo-conversation.selected {
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+}
+
+.echo-conversation.selected:hover {
+  background: linear-gradient(135deg, #e9e4fd 0%, #d8ccfb 100%);
+}
+
+.echo-select-btn:hover:not(:disabled) {
+  background: #764ba2 !important;
+  color: #ffffff !important;
+}
+
+.echo-select-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.echo-cancel-btn:hover {
+  color: #111b21 !important;
+}
+
+.echo-delete-btn:hover {
+  background: rgba(217, 48, 37, 0.22) !important;
+}
+
+.echo-delete-btn:focus-visible {
+  outline: 2px solid #d93025;
+  outline-offset: 1px;
 }

@@ -1,17 +1,110 @@
 // Wraps the SDK's <Chat /> and adds WhatsApp-style features:
+//  - Persistent AppHeader (ECHO brand, user avatar, Logout) — always
+//    visible, never unmounted by chat-area overlays or empty states.
 //  - Custom ConversationsSidebar (sorted by latest activity, with unread
-//    badges that clear on open)
-//  - Brand-text injection ("ECHO") over the SDK's hardcoded "Chat App"
-//  - Notification sound + toast popup + document title for new messages
+//    badges that clear on open).
+//  - Notification sound + toast popup + document title for new messages.
+//  - Clear-chat / delete-conversation placeholders absolutely-positioned
+//    on top of <Chat /> (the @enfin/chat SDK does not yet expose
+//    delete/clear APIs, so the store lives in conversationStore.ts
+//    until the SDK supports it).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chat, useChatContext } from '@enfin/chat';
+import AppHeader from './AppHeader';
 import ConversationsSidebar from './ConversationsSidebar';
+import {
+  isRoomCleared,
+  isRoomHidden,
+  useIsRoomCleared,
+  useIsRoomHidden,
+} from './conversationStore';
 
 const NOTIFICATION_SOUND_URL =
   'https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3';
 
+// ============================================
+// ChatAreaGate
+// ------------------------------------------------------------
+// Always renders <Chat /> as the base layer, then absolutely-positions
+// an overlay on top of it when the current room is hidden or cleared
+// locally. This way the SDK's component tree stays mounted across all
+// states — including the post-delete "no conversations" state where
+// the user still needs access to global UI like Logout.
+//
+// The @enfin/chat SDK does not currently expose setters for
+// rooms/messages, so we can't actually clear the chat view from JS —
+// we just cover it visually. When the SDK adds Delete/Clear APIs,
+// wire them into conversationStore.ts and remove the overlays.
+// ============================================
+function ChatAreaGate() {
+  const { currentRoom } = useChatContext();
+  const currentRoomId = currentRoom?._id;
+  // Subscribing to the store version inside these hooks is what makes
+  // the overlay appear/disappear when state changes.
+  useIsRoomHidden(currentRoomId ?? '');
+  useIsRoomCleared(currentRoomId ?? '');
+
+  const overlayHidden = currentRoomId ? isRoomHidden(currentRoomId) : false;
+  const overlayCleared = currentRoomId ? isRoomCleared(currentRoomId) : false;
+
+  return (
+    <>
+      <Chat />
+      {overlayHidden && (
+        <div style={gateStyles.overlay} role="status">
+          <div style={gateStyles.icon}>🗑️</div>
+          <div style={gateStyles.title}>Conversation deleted</div>
+          <div style={gateStyles.subtitle}>
+            This conversation has been removed from your list.
+          </div>
+        </div>
+      )}
+      {overlayCleared && (
+        <div style={gateStyles.overlay} role="status">
+          <div style={gateStyles.icon}>✨</div>
+          <div style={gateStyles.title}>Chat cleared</div>
+          <div style={gateStyles.subtitle}>
+            No messages here yet. Start a new conversation.
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+const gateStyles: Record<string, React.CSSProperties> = {
+  overlay: {
+    position: 'absolute',
+    inset: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    background: 'var(--echo-bg-message-area, #efeae2)',
+    color: 'var(--echo-text-secondary, #667781)',
+    fontFamily: 'Outfit, sans-serif',
+    textAlign: 'center',
+    padding: 24,
+    zIndex: 5,
+  },
+  icon: {
+    fontSize: 48,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 600,
+    color: 'var(--echo-text, #111b21)',
+  },
+  subtitle: {
+    fontSize: 14,
+    maxWidth: 320,
+  },
+};
+
 export default function ChatShell() {
-  const { userId, messages, users, rooms, currentRoom } = useChatContext();
+  const { userId, userName, messages, users, rooms, currentRoom } = useChatContext();
   const [toast, setToast] = useState<{ name: string; preview: string } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
@@ -28,8 +121,9 @@ export default function ChatShell() {
     return map;
   }, [rooms, userId]);
 
-  // Unread totals (used only for the document title — the sidebar computes its
-  // own per-peer counts so opening a room clears its badge instantly).
+  // Unread totals (used only for the document title — the sidebar
+  // computes its own per-peer counts so opening a room clears its badge
+  // instantly).
   const totalUnread = useMemo(() => {
     if (!currentRoom) {
       return messages.filter(
@@ -96,29 +190,14 @@ export default function ChatShell() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Inject "ECHO" brand into the SDK's top bar (it hardcodes "Chat App").
-  // We observe the top bar and rewrite the brand text as soon as React mounts
-  // it, then leave it alone.
-  useEffect(() => {
-    const inject = () => {
-      const brand = document.querySelector<HTMLElement>('.app-topbar .app-brand');
-      if (brand && brand.textContent !== 'ECHO') {
-        brand.textContent = 'ECHO';
-      }
-    };
-    inject();
-    const topbar = document.querySelector('.app-topbar');
-    if (!topbar) return;
-    const observer = new MutationObserver(inject);
-    observer.observe(topbar, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div style={styles.shell}>
-      <ConversationsSidebar />
-      <div style={styles.chatWrap}>
-        <Chat />
+      <AppHeader initialUserName={userName} />
+      <div style={styles.row}>
+        <ConversationsSidebar />
+        <div style={styles.chatWrap}>
+          <ChatAreaGate />
+        </div>
       </div>
       {toast && (
         <div style={styles.toast} role="status" aria-live="polite">
@@ -136,16 +215,23 @@ export default function ChatShell() {
 const styles: Record<string, React.CSSProperties> = {
   shell: {
     display: 'flex',
+    flexDirection: 'column',
     width: '100%',
     height: '100vh',
     overflow: 'hidden',
     fontFamily: 'Outfit, sans-serif',
+  },
+  row: {
+    flex: 1,
+    display: 'flex',
+    minHeight: 0, // allow children to scroll
   },
   chatWrap: {
     flex: 1,
     minWidth: 0,
     display: 'flex',
     flexDirection: 'column',
+    position: 'relative',
   },
   toast: {
     position: 'fixed',
